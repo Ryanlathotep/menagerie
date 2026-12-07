@@ -69,9 +69,9 @@ const AppRoutes = () => {
     let cancelled = false;
     (async () => {
       const { data, error } = await supabase
-        .from('game_data_overrides')
-        .select('data_type, data_key, data_value')
-        .in('data_type', ['moves', 'sprites', 'asset_image', 'particle_template', 'particle_effect', 'particle_default', 'world_gen']);
+        .rpc('get_public_game_data_overrides', {
+          _data_types: ['moves', 'sprites', 'asset_image', 'particle_template', 'particle_effect', 'particle_default', 'world_gen'],
+        });
       if (cancelled || error || !data) return;
       const rows = data as { data_type: string; data_key: string; data_value: Record<string, unknown> }[];
       setMoveOverrides(rows.filter((r) => r.data_type === 'moves'));

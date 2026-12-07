@@ -81,7 +81,7 @@ async function syncDiscoveryToCloud(rec: Omit<DiscoveredRecipe, 'local'>) {
     inventor_station_kind: rec.inventorStationKind ?? null,
     inventor_station_tier: rec.inventorStationTier ?? null,
     inventor_station_stats: (rec.inventorStationStats as unknown) ?? null,
-  } as never).select().maybeSingle();
+  } as never);
 }
 
 function rowToRecipe(row: CloudRow): DiscoveredRecipe {
@@ -105,10 +105,7 @@ export async function syncCloudRecipeBook(): Promise<DiscoveredRecipe[]> {
   const local = readLocal();
   try {
     const { data, error } = await supabase
-      .from('crafting_recipes_discovered')
-      .select('hash, blueprint_id, item_name, grid_json, grid_size, discovered_by_username, discovered_at, world_seed, inventor_station_kind, inventor_station_tier, inventor_station_stats')
-      .order('discovered_at', { ascending: false })
-      .limit(500);
+      .rpc('get_public_crafting_recipes', { _limit: 500 });
     if (error || !data) return local;
     const merged = new Map<string, DiscoveredRecipe>();
     for (const l of local) merged.set(l.hash, l);
@@ -130,12 +127,10 @@ export async function lookupDiscovery(hash: string): Promise<DiscoveredRecipe | 
   if (local) return local;
   try {
     const { data } = await supabase
-      .from('crafting_recipes_discovered')
-      .select('hash, blueprint_id, item_name, grid_json, grid_size, discovered_by_username, discovered_at, world_seed, inventor_station_kind, inventor_station_tier, inventor_station_stats')
-      .eq('hash', hash)
-      .maybeSingle();
-    if (!data) return null;
-    return rowToRecipe(data as unknown as CloudRow);
+      .rpc('get_public_crafting_recipes', { _hash: hash, _limit: 1 });
+    const row = data?.[0];
+    if (!row) return null;
+    return rowToRecipe(row as unknown as CloudRow);
   } catch {
     return null;
   }

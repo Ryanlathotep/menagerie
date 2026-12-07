@@ -534,6 +534,42 @@ export type Database = {
       }
       get_my_username: { Args: Record<PropertyKey, never>; Returns: string }
       get_my_username_info: { Args: Record<PropertyKey, never>; Returns: Json }
+      get_public_arena_champions: {
+        Args: { _cadence: string; _limit?: number }
+        Returns: {
+          achieved_at: string
+          cadence: string
+          team_name: string
+          username: string
+          wins: number
+          world_seed: number
+        }[]
+      }
+      get_public_crafting_recipes: {
+        Args: { _hash?: string; _limit?: number }
+        Returns: {
+          blueprint_id: string
+          discovered_at: string
+          discovered_by_username: string
+          grid_json: Json
+          grid_size: number
+          hash: string
+          inventor_station_kind: string
+          inventor_station_stats: Json
+          inventor_station_tier: number
+          item_name: string
+          world_seed: string
+        }[]
+      }
+      get_public_game_data_overrides: {
+        Args: { _data_types?: string[] }
+        Returns: {
+          data_key: string
+          data_type: string
+          data_value: Json
+          updated_at: string
+        }[]
+      }
       get_tower_leaderboard: {
         Args: { _limit?: number; _tower_id: string }
         Returns: {

@@ -23,9 +23,7 @@ function primeCache(rooms: Room[]) {
 export async function fetchRooms(): Promise<Room[]> {
   try {
     const { data, error } = await supabase
-      .from('game_data_overrides')
-      .select('data_key, data_value')
-      .eq('data_type', 'room');
+      .rpc('get_public_game_data_overrides', { _data_types: ['room'] });
     if (error) throw error;
     const remote = (data ?? []).map(r => r.data_value as unknown as Room).filter(Boolean);
     primeCache(remote);

@@ -1,6 +1,6 @@
 /**
  * Read-only cross-server arena champions leaderboard.
- * Anon read is allowed by RLS; each authenticated user can upsert their own row per cadence.
+ * Public rows come from a safe projection; each authenticated user can upsert their own row per cadence.
  */
 import { useEffect, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
@@ -30,12 +30,7 @@ export function ArenaChampionsLeaderboard({ cadence, limit = 10 }: Props) {
     let cancelled = false;
     setLoading(true); setErr(null);
     supabase
-      .from('arena_champions')
-      .select('username, cadence, team_name, wins, world_seed, achieved_at')
-      .eq('cadence', cadence)
-      .order('wins', { ascending: false })
-      .order('achieved_at', { ascending: false })
-      .limit(limit)
+      .rpc('get_public_arena_champions', { _cadence: cadence, _limit: limit })
       .then(({ data, error }) => {
         if (cancelled) return;
         if (error) { setErr(error.message); setRows([]); }
